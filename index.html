@@ -1,93 +1,168 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>un site pour toi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surprise</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*,*::before,*::after{box-sizing:inherit}
-html,body{height:100%;margin:0}
-body{font-family:Georgia,"Times New Roman",serif;background:linear-gradient(160deg,#ffd6e0,#ffb3c7 55%,#ff8fab);color:#6b1030;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center}
-.card{position:relative;z-index:2;background:rgba(255,255,255,.85);border-radius:24px;padding:28px 22px;width:min(90%,420px);box-shadow:0 10px 40px rgba(160,20,70,.25)}
-h1{font-size:1.6rem;margin:0 0 10px}
-p{font-size:1.05rem;line-height:1.5;margin:0 0 18px}
-.emoji{font-size:3rem;margin-bottom:6px}
-.btns{display:flex;gap:14px;justify-content:center;align-items:center;min-height:70px}
-button{font-family:inherit;border:0;border-radius:999px;cursor:pointer;font-size:1.1rem;padding:12px 26px}
-#oui{background:#e0245e;color:#fff;box-shadow:0 4px 14px rgba(224,36,94,.45);transition:transform .2s}
-#non{background:#fff;color:#6b1030;border:2px solid #e0245e;transition:left .25s,top .25s}
-#non.run{position:fixed;z-index:5}
-input{font-size:1.1rem;padding:12px 16px;border-radius:999px;border:2px solid #ff8fab;width:100%;margin-bottom:12px;text-align:center;font-family:inherit}
-#yes{display:none}
-.heart{position:fixed;bottom:-40px;z-index:1;animation:up linear forwards;pointer-events:none}
-@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
-</style>
-</head>
-<body>
-<div class="card" id="ask">
-  <div class="emoji">💌</div>
-  <h1>Hey toi bien dormi ?</h1>
-  <p><b>me ferais-tu l’honneur de me donner ton numéro s'il te plait Princesse ?</b> 🥺</p>
-  <div class="btns">
-    <button id="oui">Oui 💖</button>
-    <button id="non">Non</button>
-  </div>
-</div>
 
-<div class="card" id="yes">
-  <div class="emoji">🥰</div>
-  <h1>Yesss !</h1>
-  <p>Merci Princesse ! Écris ton numéro ci-dessous, je te promets de bien en prendre soin ✨</p>
-  <input id="tel" type="tel" inputmode="tel" placeholder="Ton numéro 📱">
-  <button id="send" style="background:#e0245e;color:#fff">Envoyer 💌</button>
-</div>
+        *{ margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: radial-gradient(circle at 50% 35%, #6b2a55 0%, #3b1838 55%, #221026 100%); min-height: 100vh; color: #fff; overflow: hidden; font-family: Arial, sans-serif; }
+        canvas, video, #ecran { position: fixed; inset: 0; width: 100%; height: 100%; }
+        #ecran { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 24px; }
+        #points { color: #ff7eb6; font-size: 2rem; letter-spacing: 12px; }
+        #clavier { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+        button {
+        width: 72px; height: 72px; border-radius: 50%; border: 2px solid #ff7eb6;
+        background: rgba(255,255,255,0.08); color: #fff; font-size: 1.6rem; touch-action: manipulation;
+        box-shadow: 0 0 16px rgba(255,126,182,0.35); transition: transform .15s, background .15s;
+        }
+        button:active { background: #ff7eb6; transform: scale(0.92); }
+        button:last-child { grid-column: 2; }
+        #points, #chiffre { text-shadow: 0 0 24px rgba(255,126,182,0.7); }
+        #chiffre { font-size: 45vmin; font-weight: bold; color: #ff7eb6; }
+        video { object-fit: contain; animation: apparition 2s ease-out both; }
+        @keyframes apparition {
+        from { opacity: 0; transform: scale(0.2); filter: blur(20px); }
+        to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+        .question { position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 24px; padding: 24px;
+        background: radial-gradient(circle at 50% 35%, #6b2a55 0%, #3b1838 55%, #221026 100%); color: #fff; text-align: center; }
+        textarea { width: min(100%, 420px); height: 140px; padding: 12px; font: 1rem Arial, sans-serif;
+        background: rgba(255,255,255,0.08); color: #fff; border: 2px solid #ff7eb6; border-radius: 12px; }
+        .question button { width: auto; height: auto; min-width: 120px; padding: 14px 28px;
+        border-radius: 50px; font-size: 1.1rem; grid-column: auto; }
+        [hidden] { display: none !important; }
+    </style>
+    </head>
+    <body>
+        <canvas id="pluie"></canvas>
 
+<div id="ecran">
+<div id="points">○○○○</div>
+<div id="clavier"></div>
+<span id="chiffre" hidden></span>
+</div>
+<!-- Mets ta vidéo dans le même dossier, nommée video.mp4 -->
+<video id="video" src="vd.MP4" playsinline controls preload="auto" hidden></video>
+<div id="q1" class="question" hidden>
+<h2>Qu’est-ce que tu attends de moi ?</h2>
+<textarea id="reponse" placeholder="Écris ici"></textarea>
+<button id="suivant">Continuer</button>
+</div>
+<div id="q2" class="question" hidden>
+<h2>Veux-tu continuer là où nous nous sommes arrêtés ?</h2>
+<div><button data-choix="Oui">Oui</button> <button data-choix="Non">Non</button></div>
+</div>
+<div id="fin" class="question" hidden>
+<h2>Merci ❤️</h2>
+<button id="envoyer">Envoyer ma réponse</button>
+</div>
+<audio id="musique" src="music.MP3" loop preload="auto"></audio>
 <script>
-var MON_NUMERO = "+33743634148";
-
-var non = document.getElementById("non"), oui = document.getElementById("oui");
-var phrases = ["Non","Tu es sûre ? 🥺","Réfléchis bien 💭","Allez, un petit oui ? 🥹","Je suis gentil, promis 😇","Essaie encore 😏","Impossible d’appuyer 😘"];
-var n = 0, scale = 1;
-
-function fuir(e){
-  if(e){ e.preventDefault(); }
-  n++; scale = Math.min(scale + 0.15, 2);
-  oui.style.transform = "scale(" + scale + ")";
-  non.textContent = phrases[n % phrases.length];
-  non.classList.add("run");
-  var w = window.innerWidth - non.offsetWidth - 16;
-  var h = window.innerHeight - non.offsetHeight - 16;
-  non.style.left = Math.max(8, Math.random() * w) + "px";
-  non.style.top = Math.max(8, Math.random() * h) + "px";
-  coeur();
+const musique = document.getElementById('musique');
+const CODE = '2809'; // change ton code ici (chiffres seulement)
+const points = document.getElementById('points');
+const clavier = document.getElementById('clavier');
+const chiffre = document.getElementById('chiffre');
+const ecran = document.getElementById('ecran');
+const video = document.getElementById('video');
+const canvas = document.getElementById('pluie');
+const ctx = canvas.getContext('2d');
+// Pluie de cœurs
+let gouttes = [];
+function redimensionner() {
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+gouttes = Array.from({ length: Math.ceil(canvas.width / 14) },
+() => Math.random() * -50);
 }
-["mouseover","touchstart","click","focus"].forEach(function(ev){ non.addEventListener(ev, fuir, {passive:false}); });
-
-function coeur(){
-  var h = document.createElement("div");
-  h.className = "heart";
-  h.textContent = ["💖","💕","💗","💘"][Math.floor(Math.random()*4)];
-  h.style.left = Math.random()*100 + "vw";
-  h.style.fontSize = (18 + Math.random()*26) + "px";
-  h.style.animationDuration = (4 + Math.random()*4) + "s";
-  document.body.appendChild(h);
-  setTimeout(function(){ h.remove(); }, 8500);
-}
-setInterval(coeur, 900);
-
-oui.addEventListener("click", function(){
-  document.getElementById("ask").style.display = "none";
-  non.style.display = "none";
-  document.getElementById("yes").style.display = "block";
-  for(var i=0;i<25;i++){ setTimeout(coeur, i*80); }
+redimensionner();
+addEventListener('resize', redimensionner);
+const pluie = setInterval(() => {
+ctx.globalCompositeOperation = 'destination-out';
+ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.globalCompositeOperation = 'source-over';
+ctx.fillStyle = '#ff7eb6';
+ctx.font = '14px monospace';
+gouttes.forEach((y, i) => {
+ctx.fillText('♥', i * 14, y * 14);
+gouttes[i] = (y * 14 > canvas.height && Math.random() > 0.97) ? 0 : y + 1;
 });
-
-document.getElementById("send").addEventListener("click", function(){
-  var t = document.getElementById("tel").value.trim();
-  if(!t){ document.getElementById("tel").focus(); return; }
-  var msg = encodeURIComponent("Coucou 💌 Voici mon numéro : " + t);
-  window.location.href = "sms:" + MON_NUMERO + "?&body=" + msg;
+}, 50);
+// Code, puis décompte, puis vidéo
+let saisie = '';
+function afficher() {
+points.textContent = '●'.repeat(saisie.length) + '○'.repeat(CODE.length - saisie.length);
+}
+afficher();
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(touche => {
+const b = document.createElement('button');
+b.textContent = touche;
+b.addEventListener('click', () => {
+if (musique.paused) musique.play().catch(() => {});
+saisie += touche;
+afficher();
+if (saisie.length < CODE.length) return;
+if (saisie === CODE) return lancer();
+saisie = ''; // mauvais code : on recommence
+afficher();
+});
+clavier.appendChild(b);
+});
+function lancer() {
+points.hidden = true;
+clavier.hidden = true;
+chiffre.hidden = false;
+let n = 3;
+chiffre.textContent = n;
+// Débloque la vidéo pendant le clic (nécessaire sur iPhone)
+video.muted = true;
+video.play().then(() => {
+video.pause();
+video.currentTime = 0;
+}).catch(() => {});
+const timer = setInterval(() => {
+n--;
+if (n > 0) {
+chiffre.textContent = n;
+return;
+}
+clearInterval(timer);
+clearInterval(pluie);
+ecran.hidden = true;
+canvas.hidden = true;
+video.hidden = false;
+video.muted = false;
+musique.pause(); // la musique s'arrête pendant la vidéo
+video.play().catch(() => {}); // sinon, le bouton lecture reste disponible
+}, 1000);
+}
+// Questions après la vidéo
+const NUMERO = '33743634148'; // ton numéro WhatsApp avec l'indicatif, sans + ni espaces
+const $ = id => document.getElementById(id);
+let choix = '';
+video.addEventListener('ended', () => {
+video.hidden = true;
+$('q1').hidden = false;
+musique.play().catch(() => {}); // la musique reprend après la vidéo
+});
+$('suivant').addEventListener('click', () => {
+if (!$('reponse').value.trim()) return $('reponse').focus();
+$('q1').hidden = true;
+$('q2').hidden = false;
+});
+document.querySelectorAll('[data-choix]').forEach(b => b.addEventListener('click', () => {
+choix = b.dataset.choix;
+$('q2').hidden = true;
+$('fin').hidden = false;
+}));
+$('envoyer').addEventListener('click', () => {
+const texte = `Ce que j’attends de toi : ${$('reponse').value}
+Continuer : ${choix}`;
+location.href = `https://wa.me/${NUMERO}?text=${encodeURIComponent(texte)}`;
 });
 </script>
 </body>
